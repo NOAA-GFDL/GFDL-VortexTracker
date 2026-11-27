@@ -33,6 +33,15 @@
 build/
 cmake-build-*/
 
+# Build directories with a suffix (e.g. build-gcc14, build-gcc15 from the container tests)
+build-*/
+# Logs saved from podman/docker build ... | tee build-<name>.log
+build-*.log
+# Spack working files created by `spack -e . containerize` in the container folders
+.github/container/**/.spack-env/
+.github/container/**/spack.lock
+
+
 # Ignore test executables
 *.test
 */test/*
