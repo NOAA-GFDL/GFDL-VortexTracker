@@ -1,31 +1,15 @@
 #***********************************************************************
-#*                   GNU Lesser General Public License
-#*
-#* This file is part of the GFDL Flexible Modeling System (FMS).
-#*
-#* FMS is free software: you can redistribute it and/or modify it under
-#* the terms of the GNU Lesser General Public License as published by
-#* the Free Software Foundation, either version 3 of the License, or (at
-#* your option) any later version.
-#*
-#* FMS is distributed in the hope that it will be useful, but WITHOUT
-#* ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
-#* FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
-#* for more details.
-#*
-#* You should have received a copy of the GNU Lesser General Public
-#* License along with FMS.  If not, see <http://www.gnu.org/licenses/>.
-#***********************************************************************
-# Generates the dockerfile for FMS CI testing via this spack config
-# GCC 15 variant: every library is built with the prebuilt GCC 15 from Rocky's
-# gcc-toolset-15 packages. The tracker-gnu folder holds the older
-# gcc14.2.0 image config, kept as a backup.
+# Generates the Dockerfile for GFDL Vortex Tracker CI testing via this spack config
+# GCC 15 variant (newest compiler): every library is built with the prebuilt
+# GCC 15 from Rocky's gcc-toolset-15 packages. GCC 15 compiles C as C23 by
+# default, so some older C packages need -std=gnu17 (see c-blosc below).
 # To generate the Dockerfile:
-# 1. download spack and source a setup script from spack/share
-# 2. cd into this directory (FMS/.github/container)
-# 3. `spack -e ./ containerize > DockerfileName`
+# 1. download spack 1.2.2 and source share/spack/setup-env.sh
+# 2. cd into this directory (.github/container/tracker-gnu-gcc15)
+# 3. `spack -e . containerize > Dockerfile`
 # The resulting Dockerfile builds on both linux/amd64 (Linux, Intel Macs)
 # and linux/arm64 (Apple Silicon Macs); see the notes on `target` and `images` below.
+#***********************************************************************
 spack:
   specs:
     - mpich
