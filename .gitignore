@@ -41,7 +41,6 @@ build-*.log
 .github/container/**/.spack-env/
 .github/container/**/spack.lock
 
-
 # Ignore test executables
 *.test
 */test/*
@@ -59,13 +58,9 @@ build-*.log
 
 include/divisible/*
 
-
 ## Local 
-
 .idea/*.xml
-
 build/**/*
-
 include/*
 lib/*
 bin/*
