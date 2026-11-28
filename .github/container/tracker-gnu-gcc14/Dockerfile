@@ -1,20 +1,12 @@
 #***********************************************************************
-#*                   GNU Lesser General Public License
-#*
-#* This file is part of the GFDL Flexible Modeling System (FMS).
-#*
-#* FMS is free software: you can redistribute it and/or modify it under
-#* the terms of the GNU Lesser General Public License as published by
-#* the Free Software Foundation, either version 3 of the License, or (at
-#* your option) any later version.
-#*
-#* FMS is distributed in the hope that it will be useful, but WITHOUT
-#* ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
-#* FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
-#* for more details.
-#*
-#* You should have received a copy of the GNU Lesser General Public
-#* License along with FMS.  If not, see <http://www.gnu.org/licenses/>.
+# GFDL Vortex Tracker CI container: GCC 14 (the default CI image)
+# Rocky Linux 9 and Spack 1.2.2, with every library built with Rocky's
+# gcc-toolset-14 compilers.
+#
+# The Dockerfile is generated from spack.yaml and Dockerfile.template in
+# .github/container/tracker-gnu-gcc14 with `spack -e . containerize > Dockerfile`.
+# Edit those two files, not the Dockerfile, then regenerate it.
+# Built and published by .github/workflows/build-ci-container-gcc14.yml
 #***********************************************************************
 # Build stage with Spack pre-installed and ready to be used
 FROM spack/rockylinux9:1.2.2 AS builder
@@ -144,11 +136,11 @@ ENV LDFLAGS="-L/opt/views/view/lib"
 ENV LD_LIBRARY_PATH="/opt/views/view/lib64:/opt/views/view/lib:/opt/rh/gcc-toolset-14/root/usr/lib64"
 ENV PATH="/opt/rh/gcc-toolset-14/root/usr/bin:/root/.local/bin:/root/bin:/opt/views/view/bin:/opt/spack/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 LABEL "maintainer"="Caitlyn Mcallister <Caitlyn.Mcallister@noaa.gov>"
-LABEL "copyright"="2025 GFDL"
-LABEL "license"="LGPL v3+"
-LABEL "gov.noaa.gfdl.version"="1.0.0"
 LABEL "vendor"="Geophysical Fluid Dynamics Laboratory"
-LABEL "gov.noaa.gfdl.release-date"="2025-02-06"
+LABEL "copyright"="2026 GFDL"
+LABEL "gov.noaa.gfdl.version"="gcc14.2.1_spackv1.2"
+LABEL "org.opencontainers.image.source"="https://github.com/NOAA-GFDL/GFDL-VortexTracker"
+LABEL "org.opencontainers.image.description"="GFDL Vortex Tracker CI image: GCC 14.2.1, Spack 1.2.2, Rocky Linux 9"
 ENTRYPOINT [ "/entrypoint.sh" ]
 CMD [ "/bin/bash" ]
 

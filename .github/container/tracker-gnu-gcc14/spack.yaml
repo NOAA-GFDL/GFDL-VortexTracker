@@ -110,9 +110,8 @@ spack:
     # labels for final image
     labels:
       maintainer: "Caitlyn Mcallister <Caitlyn.Mcallister@noaa.gov>"
-      copyright: "2025 GFDL"
-      license: "LGPL v3+"
-      gov.noaa.gfdl.version: "1.0.0"
       vendor: "Geophysical Fluid Dynamics Laboratory"
-      gov.noaa.gfdl.release-date: "2025-02-06"
-
+      copyright: "2026 GFDL"
+      gov.noaa.gfdl.version: "gcc14.2.1_spackv1.2"
+      org.opencontainers.image.source: "https://github.com/NOAA-GFDL/GFDL-VortexTracker"
+      org.opencontainers.image.description: "GFDL Vortex Tracker CI image: GCC 14.2.1, Spack 1.2.2, Rocky Linux 9"
