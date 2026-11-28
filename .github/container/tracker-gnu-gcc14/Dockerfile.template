@@ -1,0 +1,37 @@
+#***********************************************************************
+# GFDL Vortex Tracker CI container: GCC 14 (the default CI image)
+# Rocky Linux 9 and Spack 1.2.2, with every library built with Rocky's
+# gcc-toolset-14 compilers.
+#
+# The Dockerfile is generated from spack.yaml and Dockerfile.template in
+# .github/container/tracker-gnu-gcc14 with `spack -e . containerize > Dockerfile`.
+# Edit those two files, not the Dockerfile, then regenerate it.
+# Built and published by .github/workflows/build-ci-container-gcc14.yml
+#***********************************************************************
+{% extends "container/Dockerfile" %}
+{% block build_stage %}
+{{ super() }}
+{% endblock %}
+{% block final_stage %}
+{{ super() }}
+# Fail the image build if the GCC 14 compilers aren't where Spack and CI expect them
+RUN /opt/rh/gcc-toolset-14/root/usr/bin/gcc --version \
+ && /opt/rh/gcc-toolset-14/root/usr/bin/gfortran --version
+# Spack's activate.sh (run by the entrypoint for `docker run`) sets PATH to a fixed
+# value from the build stage, which drops gcc-toolset-14. Put it back in front.
+RUN echo 'export PATH=/opt/rh/gcc-toolset-14/root/usr/bin:$PATH;' >> /opt/spack-environment/activate.sh
+# git and git-lfs must both be present so actions/checkout does a real clone
+# and can pull LFS test data (lfs: true). Fail the image build if either is missing.
+RUN git --version && git lfs version
+# Any env vars needed, most of these are also set by the entrypoint but it is not run for github actions
+# mpifort/mpicc wrap the gcc-toolset-14 compilers
+ENV MPICH_FC=/opt/rh/gcc-toolset-14/root/usr/bin/gfortran
+ENV MPICH_CC=/opt/rh/gcc-toolset-14/root/usr/bin/gcc
+ENV FC=/opt/views/view/bin/mpifort
+ENV CC=/opt/views/view/bin/mpicc
+ENV FCFLAGS="-I/opt/views/view/include"
+ENV CFLAGS="-I/opt/views/view/include"
+ENV LDFLAGS="-L/opt/views/view/lib"
+ENV LD_LIBRARY_PATH="/opt/views/view/lib64:/opt/views/view/lib:/opt/rh/gcc-toolset-14/root/usr/lib64"
+ENV PATH="/opt/rh/gcc-toolset-14/root/usr/bin:/root/.local/bin:/root/bin:/opt/views/view/bin:/opt/spack/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+{% endblock %}

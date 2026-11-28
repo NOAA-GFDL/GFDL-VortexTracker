@@ -1,0 +1,117 @@
+#***********************************************************************
+# Generates the Dockerfile for GFDL Vortex Tracker CI testing via this spack config
+# GCC 14 variant (the default CI image): every library is built with the
+# prebuilt GCC 14 from Rocky's gcc-toolset-14 packages. GCC 14 still compiles
+# C as gnu17 by default, so older C packages build without the C23 fixes
+# GCC 15 needs.
+# To generate the Dockerfile:
+# 1. download spack 1.2.2 and source share/spack/setup-env.sh
+# 2. cd into this directory (.github/container/tracker-gnu-gcc14)
+# 3. `spack -e . containerize > Dockerfile`
+# The resulting Dockerfile builds on both linux/amd64 (Linux, Intel Macs)
+# and linux/arm64 (Apple Silicon Macs); see the notes on `target` and `images` below.
+#***********************************************************************
+spack:
+  specs:
+    - mpich
+    - bacio
+    - cmake
+    - g2
+    - g2tmpl
+    - hdf5 ^mpich
+    - jasper
+    - libpng
+    - netcdf-c ^hdf5
+    - netcdf-fortran ^hdf5
+    - w3emc
+    - zlib
+    - libyaml
+    - grib-util
+    - wgrib2
+    - nco
+    - cdo
+  concretizer:
+    unify: true
+  packages:
+    all:
+      # Build for a generic CPU instead of the exact CPU of the build machine,
+      # so the image runs on any recent machine of that architecture.
+      # Spack uses the first entry the build machine supports:
+      # x86_64_v3 (AVX2-era x86) on amd64, plain aarch64 on arm64.
+      target: [x86_64_v3, aarch64]
+    # Require GCC 14 for every C, C++ and Fortran package
+    c:
+      require: [gcc@14]
+    cxx:
+      require: [gcc@14]
+    fortran:
+      require: [gcc@14]
+    # GCC 14 comes from Rocky's gcc-toolset-14 packages (installed below in
+    # os_packages), so Spack uses it as-is and never compiles GCC itself.
+    gcc:
+      buildable: false
+      externals:
+      - spec: gcc@14.2.1 languages='c,c++,fortran'
+        prefix: /opt/rh/gcc-toolset-14/root/usr
+        extra_attributes:
+          compilers:
+            c: /opt/rh/gcc-toolset-14/root/usr/bin/gcc
+            cxx: /opt/rh/gcc-toolset-14/root/usr/bin/g++
+            fortran: /opt/rh/gcc-toolset-14/root/usr/bin/gfortran
+    # GCC 14 turned some long-standing C warnings into errors (implicit
+    # function declarations, implicit int, incompatible pointer types). If an
+    # older C package fails to build for that reason, -fpermissive turns
+    # those errors back into warnings for just that package, for example:
+    # wgrib2:
+    #   require: ["cflags='-fpermissive'"]
+    # nco's ncks uses feclearexcept from the math library (libm) but its build
+    # doesn't link libm, so the link fails with "DSO missing from command line".
+    # Adding -lm to nco's link step fixes it.
+    nco:
+      require: ["ldlibs='-lm'"]
+ # template file for any extra steps
+  config:
+    template_dirs:
+      - ./
+  container:
+    format: docker
+    # base image
+    images:
+      os: "rockylinux:9"
+      # Pinned Spack release (spack/rockylinux9:1.2.2 is published for both
+      # amd64 and arm64). "develop" changes daily, so builds weren't reproducible.
+      spack: "1.2.2"
+    # strip binaries for size
+    strip: false
+    template: Dockerfile.template
+    # build packages in parallel with make -j instead of one at a time
+    depfile: true
+    # packages we don't need to build from src
+    os_packages:
+      # compiler needed in the build stage so Spack can use it
+      build:
+      - gcc-toolset-14-gcc
+      - gcc-toolset-14-gcc-c++
+      - gcc-toolset-14-gcc-gfortran
+      final:
+      # compiler also kept in the final image so CI builds the tracker with GCC 14
+      - gcc-toolset-14-gcc
+      - gcc-toolset-14-gcc-c++
+      - gcc-toolset-14-gcc-gfortran
+      - m4
+      - libtool
+      - pkg-config
+      - zip
+      - diffutils
+      - git
+      - git-lfs       # needed for actions/checkout with lfs: true
+      - libgomp
+      - cmake
+    # labels for final image
+    labels:
+      maintainer: "Caitlyn Mcallister <Caitlyn.Mcallister@noaa.gov>"
+      vendor: "Geophysical Fluid Dynamics Laboratory"
+      copyright: "2026 GFDL"
+      gov.noaa.gfdl.version: "gcc14.2.1_spackv1.2"
+      org.opencontainers.image.source: "https://github.com/NOAA-GFDL/GFDL-VortexTracker"
+      org.opencontainers.image.description: "GFDL Vortex Tracker CI image: GCC 14.2.1, Spack 1.2.2, Rocky Linux 9"
