@@ -1,4 +1,4 @@
-# Builds the GCC 14 GNU CI container for both linux/amd64 (Linux machines, GitHub
+# Builds the GCC 14 CI container for both linux/amd64 (Linux machines, GitHub
 # runners, Intel Macs) and linux/arm64 (Apple Silicon Macs), and publishes
 # them under ONE tag. Docker/Podman pick the right architecture automatically
 # when the image is pulled.
@@ -8,21 +8,21 @@
 # 6-hour job limit, because Spack compiles GCC and the whole library stack
 # from source.
 
-name: Build GNU CI container (GCC 14)
+name: Build CI container (GCC 14)
 
 on:
   workflow_dispatch:          # run by hand from the Actions tab
   push:
     branches: [main]
     paths:
-      - '.github/container/tracker-gnu-gcc14/**'   # rebuild when the container files change
+      - '.github/container/tracker-gcc14/**'   # rebuild when the container files change
       - '.github/workflows/build-ci-container-gcc14.yml'
 
 env:
   # Folder holding Dockerfile, spack.yaml and Dockerfile.template. Adjust if
   # the files live somewhere else (and update the `paths:` filter above too).
-  CONTAINER_DIR: .github/container/tracker-gnu-gcc14
-  IMAGE_NAME: vortex-ci-gnu
+  CONTAINER_DIR: .github/container/tracker-gcc14
+  IMAGE_NAME: vortex-ci
   IMAGE_TAG: gcc14.2.1_spackv1.2
 
 permissions:

@@ -4,7 +4,7 @@
 # gcc-toolset-15 compilers.
 #
 # The Dockerfile is generated from spack.yaml and Dockerfile.template in
-# .github/container/tracker-gnu-gcc15 with `spack -e . containerize > Dockerfile`.
+# .github/container/tracker-gcc15 with `spack -e . containerize > Dockerfile`.
 # Edit those two files, not the Dockerfile, then regenerate it.
 # Built and published by .github/workflows/build-ci-container-gcc15.yml
 #***********************************************************************
