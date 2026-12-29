@@ -5,7 +5,7 @@
 #
 # Each architecture builds natively on its own runner. Building arm64 under
 # QEMU emulation on an x86 runner would take far longer than GitHub's
-# 6-hour job limit, because Spack compiles GCC and the whole library stack
+# 6-hour job limit, because Spack compiles the whole library stack
 # from source.
 
 name: Build CI container (GCC 14)
